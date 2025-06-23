@@ -23,15 +23,13 @@
     (apply println args)))
 
 (defn run-x-times
-  "Takes in a function and sequence of inputes for that function.
+  "Takes in a function and sequence of inputs for that function.
    It runs the function on each element of the sequence or until it reaches max successes"
   [func input-seq success-code max & args]
   (reduce (fn [acc elem]
-            (if (< acc max)
-              (if (= success-code
-                     (apply func elem args))
-                (+ acc 1) acc)
-              acc))
+            (if (and (< acc max)
+                     (= success-code (apply func elem args)))
+              (inc acc) acc))
           0 input-seq))
 
 (defn rename-file
