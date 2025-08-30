@@ -81,13 +81,13 @@
          opts (cond-> ["--model" model]
                 *verbose* (conj "-v"))]
      (when audio?
-       (verbose-print "Transcribing file: " file-name)
+       (verbose-print "## Transcribing file: " file-name)
        (cond
-         trans-exists?    (verbose-print "Transcription exists ... skipping")
-         (not good-size?) (verbose-print "File is to small or to big ... skipping")))
+         trans-exists?    (verbose-print "\tTranscription exists ... skipping")
+         (not good-size?) (verbose-print "\tFile is to small or to big ... skipping")))
      (when do-trans?
        (spit out-file-path (apply rp/transcribe-audio file opts))
-       (verbose-print "Transcribed file: " file-name " to " out-file)
+       (verbose-print "\tTranscribed file: " file-name " to " out-file)
        SUCCESS))))
 
 (defn transcribe-all
