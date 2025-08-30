@@ -34,33 +34,37 @@
 
 (defn rename-file
   ""
-  [file rename-dir]
-  (verbose-print "Renaming file: " file)
-  (let [file-name (fs/file-name file)
-        file-ext (second (fs/split-ext file-name))
-        convert (fn [{:keys [pattern func]} string]
-                  (let [match (re-matches pattern string)
-                        new-str (if match (func match) nil)]
-                    new-str))
-        new-name-prefix (some identity (map convert (formats-vec) (repeat file-name)))
-        bad-format? (nil? new-name-prefix)
-        opts (if *verbose* ["-v"] [])
-        words (if bad-format? nil (apply rp/get-words file opts))
-        new-name (str new-name-prefix (str/join "-" words) "." file-ext)]
-    (if bad-format?
-      (do (verbose-print "File: " file-name " doesn't have supported format.\n")
-          1)
-      (do (fs/move file (fs/path rename-dir new-name))
-          (verbose-print "Moved " file-name " -> " new-name)
-          SUCCESS))))
+  ([file renames-dir] (rename-file file renames-dir nil))
+  ([file rename-dir rename-model]
+   (verbose-print "Renaming file: " file)
+   (let [file-name (fs/file-name file)
+         file-ext (second (fs/split-ext file-name))
+         convert (fn [{:keys [pattern func]} string]
+                   (let [match (re-matches pattern string)
+                         new-str (if match (func match) nil)]
+                     new-str))
+         new-name-prefix (some identity (map convert (formats-vec) (repeat file-name)))
+         bad-format? (nil? new-name-prefix)
+         opts (cond-> []
+                *verbose* (conj "-v")
+                rename-model (conj "--model" rename-model))
+         words (if bad-format? nil (apply rp/get-words file opts))
+         new-name (str new-name-prefix (str/join "-" words) "." file-ext)]
+     (if bad-format?
+       (do (verbose-print "File: " file-name " doesn't have supported format.\n")
+           1)
+       (do (fs/move file (fs/path rename-dir new-name))
+           (verbose-print "Moved " file-name " -> " new-name)
+           SUCCESS)))))
 
 (defn process-intake
   "Runs rename-file on all files in a specific directory. Moves them to the rename-dir specified.
    When max is specified, only 'max' transcriptions will occur otherwise max is 100."
   ([intake-dir] (process-intake intake-dir intake-dir))
   ([intake-dir rename-dir] (process-intake intake-dir rename-dir 100))
-  ([intake-dir rename-dir max]
-   (run-x-times rename-file (fs/list-dir intake-dir) SUCCESS max rename-dir)))
+  ([intake-dir rename-dir max] (process-intake intake-dir rename-dir max nil))
+  ([intake-dir rename-dir max model]
+   (run-x-times rename-file (fs/list-dir intake-dir) SUCCESS max rename-dir model)))
 
 (defn transcribe-file
   "Transcribe a given file with the given model using whisper AI."
@@ -87,7 +91,7 @@
          (not good-size?) (verbose-print "\tFile is to small or to big ... skipping")))
      (when do-trans?
        (spit out-file-path (apply rp/transcribe-audio file opts))
-       (verbose-print "\tTranscribed file: " file-name " to " out-file)
+       (verbose-print "Transcribed file: " file-name " to " out-file)
        SUCCESS))))
 
 (defn transcribe-all
