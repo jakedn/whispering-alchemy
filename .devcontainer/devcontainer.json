@@ -1,0 +1,31 @@
+{
+    "name": "Whispering Alchemy",
+    "build": { "dockerfile": "Dockerfile" },
+    "remoteUser": "vscode",
+
+    // Installs Claude Code (command line tool and VS Code extension).
+    "features": {
+        "ghcr.io/anthropics/devcontainer-features/claude-code:1.0": {}
+    },
+
+    "customizations": {
+        "vscode": {
+            "extensions": [
+                "anthropic.claude-code",
+                "Google.google-antigravity",
+                "ms-python.python",
+                "betterthantomorrow.calva"
+            ]
+        }
+    },
+
+    // Keep Whisper models and the Claude login when the container is rebuilt.
+    "mounts": [
+        "source=whisper-models,target=/model-dir,type=volume",
+        "source=claude-code-config,target=/home/vscode/.claude,type=volume"
+    ],
+    "containerEnv": {
+        "CLAUDE_CONFIG_DIR": "/home/vscode/.claude"
+    },
+    "postCreateCommand": "sudo chown -R vscode /model-dir /home/vscode/.claude"
+}
