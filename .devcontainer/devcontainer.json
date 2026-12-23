@@ -11,8 +11,6 @@
     "customizations": {
         "vscode": {
             "extensions": [
-                "anthropic.claude-code",
-                "Google.google-antigravity",
                 "ms-python.python",
                 "betterthantomorrow.calva"
             ]
